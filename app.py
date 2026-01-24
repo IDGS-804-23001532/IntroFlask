@@ -1,9 +1,12 @@
+from wtforms.validators import email
 from flask import Flask, render_template, request
 import math
+import forms
+from flask_wtf.csrf import CSRFProtect
 
 app = Flask(__name__)
 app.secret_key = 'clave_secreta'
-
+csrf = CSRFProtect()
 # Decorador o ruta
 @app.route("/")
 def index():
@@ -100,5 +103,23 @@ def distancia():
         result = math.sqrt((x2 - x1) ** 2 + (y2 - y1) ** 2)
     return render_template("distancia.html", result=result)
 
+
+#formuario de alumnos
+@app.route('/alumnos', methods=['GET', 'POST'])
+def alumnos():
+    mat = 0
+    nom = ''
+    ape = ''
+    email = ''
+    alumno_class= forms.UserForm(request.form)
+    if request.method == 'POST' and alumno_class.validate():
+        mat = alumno_class.matricula.data
+        nom = alumno_class.nombre.data
+        ape = alumno_class.apellido.data
+        email = alumno_class.correo.data
+    return render_template("alumnos.html",form=alumno_class, mat=mat, nom=nom, ape=ape, email=email)
+
+
 if __name__ == "__main__":
+    csrf.init_app(app)
     app.run(host="127.0.0.1", port=5051, debug=True)
