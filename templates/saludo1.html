@@ -1,0 +1,12 @@
+{% extends "layout.html" %}
+{% block content %}
+{% import "_macros.html" as macros %}
+<form method='post' action="">
+
+    {{ macros.datos('nombre','Ingrese su nombre') }}
+    {{ macros.datos('edad','Ingrese su edad','number') }}
+    {{ macros.datos('email','Ingrese su email','email') }}
+    {{ macros.datos('password','Ingrese su password','password') }}
+
+</form>
+{% endblock %}

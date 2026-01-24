@@ -1,13 +1,16 @@
 from flask import Flask, render_template, request
+import math
 
 app = Flask(__name__)
+app.secret_key = 'clave_secreta'
 
 # Decorador o ruta
 @app.route("/")
 def index():
     title = "IDGS804 - INTRO FLASK"
     listado = ['Axel', 'Kevin', "Pedro", "Luisa"]
-    return render_template('index.html', title=title, listado=listado)
+    return render_template("index.html")# title=title, listado=listado)
+
 
 @app.route('/saludo1')
 def saludo1():
@@ -19,7 +22,7 @@ def saludo2():
 
 @app.route('/operaciones')
 def operasBas():
-    return render_template("operacionesBas.html")
+    return render_template("operaBas.html")
 
 @app.route("/hola")
 def func():
@@ -42,29 +45,60 @@ def suma(n1,n2):
     return f'<h1> la suma es: {n1+n2} </h1>'
 
 @app.route("/default/")
-@app.route("/default/<string:parm>")
+@app.route("/default/<string:param>")
 def func2(param="juan"):
     return f'<h1> Hola, {param}! </h1>'
 
-@app.route("/operas")
+@app.route("/OperasBas",methods=['GET','POST'])
+def operasbas():
+    result = None
+    if request.method == 'POST':
+        n1 = float(request.form.get('num1'))
+        n2 = float(request.form.get('num2'))
+        if 'suma' in request.form.get('operacion'):
+            result = n1 + n2
+        elif 'resta' in request.form.get('operacion'):
+            result = n1 - n2
+        elif 'multiplicacion' in request.form.get('operacion'):
+            result = n1 * n2
+        elif 'division' in request.form.get('operacion'):
+            if n2 != 0:
+                result = n1 / n2
+            else:
+                result = 'Error: División por cero'  
+        else:
+            result = 'Operación no válida'                    
+    return render_template("operaBas.html", result=result)
+
+# Methods GET y POST me 
+@app.route("/operas",methods=['GET','POST'])
 def operas():
     return '''
-        <form>
-            <label for="name">Name:</label>
-            <input type="text" id="name" name="name" required>
-            </br>
-            <label for="name">apaterno:</label>
-            <input type="text" id="name" name="name" required>
-            </br>
-            <input type="submit" value="Submit">
+        <form action="/resultado" method="post"> <label>Número 1:</label>
+            <input type="text" name="num1" required> <br>
+            <label>Número 2:</label>
+            <input type="text" name="num2" required> <br>
+            <input type="submit" value="Sumar">
         </form>
     '''
+
 @app.route('/resultado',methods=['GET','POST'])
 def result1():
     n1= request.form.get('num1')
     n2= request.form.get('num2')
     return f"<h1>lA SUMA ES:{float(n1)+float(n2)}</h1>"
 
+# calcular la distancia entre dos puntos
+@app.route('/distancia', methods=['GET', 'POST'])
+def distancia():
+    result = None
+    if request.method == 'POST':
+        x1 = float(request.form.get('x1'))
+        y1 = float(request.form.get('y1'))
+        x2 = float(request.form.get('x2'))
+        y2 = float(request.form.get('y2'))
+        result = math.sqrt((x2 - x1) ** 2 + (y2 - y1) ** 2)
+    return render_template("distancia.html", result=result)
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(host="127.0.0.1", port=5051, debug=True)

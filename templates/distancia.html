@@ -1,0 +1,17 @@
+{% extends "layout.html" %}
+{% block content %}
+{% import "_macros.html" as macros %}
+<form method='post' action="/distancia">
+
+    {{ macros.datos('x1','Ingrese coordenada x1','number') }}
+    {{ macros.datos('y1','Ingrese coordenada y1','number') }}
+    {{ macros.datos('x2','Ingrese coordenada x2','number') }}
+    {{ macros.datos('y2','Ingrese coordenada y2','number') }}
+
+    <button type="submit" class="btn btn-primary">Calcular Distancia</button>
+</form>
+
+<div>
+    <h1>Resultado: {{result}}</h1>
+</div>
+{% endblock %}

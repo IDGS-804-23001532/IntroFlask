@@ -1,0 +1,7 @@
+{% macro datos(name,placeholder,type='text')%}
+<div class="input-group-custom">
+    <label for="{{name}}" class="form-label">{{name}}</label>
+    <input type="{{type}}" id="{{name}}" name="{{name}}" class="form-control" placeholder=" " required>
+    <div class="input-bar"></div>
+</div>
+{% endmacro %}
