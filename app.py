@@ -6,7 +6,7 @@ from flask_wtf.csrf import CSRFProtect
 
 app = Flask(__name__)
 app.secret_key = 'clave_secreta'
-csrf = CSRFProtect()
+csrf = CSRFProtect(app)
 # Decorador o ruta
 @app.route("/")
 def index():
@@ -26,6 +26,57 @@ def saludo2():
 @app.route('/operaciones')
 def operasBas():
     return render_template("operaBas.html")
+
+@app.route("/cinepolis", methods=['GET','POST'])
+def cinepolis():
+    precio = 12.0
+    compramax = 7
+    mas5 = 0.15
+    entre3a5 = 0.10
+    cinemaco = 0.10
+    
+    form = forms.useFormCinepolis(request.form)
+    submitted = None
+    error = None
+    
+    if request.method == 'POST':
+        if form.validate():
+            nombre = form.nombre.data
+            compradores = form.cantidadCompradores.data
+            tarjetaCinemaco_value = request.form.get('tarjetaCinemaco', 'n')
+            tarjetaCinemaco = tarjetaCinemaco_value == 'y'
+            boletos = form.cantidadBoletos.data
+            
+            if compradores < 1:
+                compradores = 1
+            
+            max_total = compradores * compramax
+            if boletos > max_total:
+                error = f"Cada persona puede comprar máximo {compramax} boletos. Máximo permitido para {compradores} comprador(es): {max_total}."
+                submitted = {
+                    'nombre': nombre,
+                    'cantidadCompradores': compradores,
+                    'tarjetaCinemaco': 'Si' if tarjetaCinemaco else 'No',
+                    'cantidadBoletos': boletos,
+                    'valor': ''
+                }
+            else:
+                total = boletos * precio
+                if tarjetaCinemaco:
+                    total = total * (1 - cinemaco)
+                if boletos > 5:
+                    total = total * (1 - mas5)
+                elif boletos >= 3:
+                    total = total * (1 - entre3a5)
+                submitted = {
+                    'nombre': nombre,
+                    'cantidadCompradores': compradores,
+                    'tarjetaCinemaco': 'Si' if tarjetaCinemaco else 'No',
+                    'cantidadBoletos': boletos,
+                    'valor': f"{total:.2f}"
+                }
+    
+    return render_template("cinepolis.html", form=form, submitted=submitted, error=error)
 
 @app.route("/hola")
 def func():

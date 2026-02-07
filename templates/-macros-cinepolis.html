@@ -1,0 +1,72 @@
+
+
+
+
+
+
+{% macro entradas(nombre='', cantidadCompradores='', tarjetaCinemaco='No', cantidadBoletos='') %}
+<div class="card" style="background-color: transparent;">
+  <div class="card-header bg-light"><strong>Entradas</strong></div>
+  <div class="card-body">
+    <div class="mb-3 row">
+      <label for="nombre" class="col-sm-4 col-form-label" style="font-weight: bold; color: #f8f9fa;">Nombre</label>
+      <div class="col-sm-8">
+        <input type="text" class="form-control" id="nombre" name="nombre" value="{{ nombre }}">
+      </div>
+    </div>
+
+    <div class="mb-3 row">
+      <label for="cantidadCompradores" class="col-sm-4 col-form-label" style="font-weight: bold; color: #f8f9fa;">Cantidad Compradores</label>
+      <div class="col-sm-8">
+        <input type="number" class="form-control" id="cantidadCompradores" name="cantidadCompradores" min="1" value="{{ cantidadCompradores }}">
+      </div>
+    </div>
+
+    <fieldset class="mb-3 row">
+      <legend class="col-form-label col-sm-4 pt-0" style="font-weight: bold; color: #f8f9fa;">Tarjeta Cinemaco</legend>
+      <div class="col-sm-8">
+        <div class="form-check form-check-inline">
+          <input class="form-check-input" type="radio" name="tarjetaCinemaco" id="tarjetaSi" value="Si" {% if tarjetaCinemaco == 'Si' %}checked{% endif %}>
+          <label class="form-check-label" for="tarjetaSi">Sí</label>
+        </div>
+        <div class="form-check form-check-inline">
+          <input class="form-check-input" type="radio" name="tarjetaCinemaco" id="tarjetaNo" value="No" {% if tarjetaCinemaco != 'Si' %}checked{% endif %}>
+          <label class="form-check-label" for="tarjetaNo">No</label>
+        </div>
+      </div>
+    </fieldset>
+
+    <div class="mb-3 row">
+      <label for="cantidadBoletos" class="col-sm-4 col-form-label" style="font-weight: bold; color: #f8f9fa;">Cantidad De Boletos</label>
+      <div class="col-sm-8">
+        <input type="number" class="form-control" id="cantidadBoletos" name="cantidadBoletos" min="1" max="{{ (cantidadCompradores|default(1)|int) * 7 }}" value="{{ cantidadBoletos }}">
+        <small id="maxInfo" class="form-text text-muted">Máx total: {{ (cantidadCompradores|default(1)|int) * 7 }}</small>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endmacro %}
+
+{% macro salidas(valor='') %}
+<div class="card" style="background-color: transparent;">
+  <div class="card-header bg-light"><strong>Salidas</strong></div>
+  <div class="card-body">
+    <div class="mb-3 row">
+      <label for="valorPagar" class="col-sm-4 col-form-label" style="font-weight: bold; color: #f8f9fa;">Valor a Pagar</label>
+      <div class="col-sm-8">
+        <input type="text" readonly class="form-control" id="valorPagar" value="{{ valor }}">
+      </div>
+    </div>
+  </div>
+</div>
+{% endmacro %}
+
+{% macro acciones() %}
+<div class="card mt-3" style="background-color: transparent;">
+  <div class="card-body text-center">
+    <button type="submit" class="btn btn-primary me-2">Procesar</button>
+    <a href="/" class="btn btn-secondary">Salir</a>
+  </div>
+</div>
+{% endmacro %}

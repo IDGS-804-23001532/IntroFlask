@@ -1,0 +1,133 @@
+{% extends "layout.html" %}
+{% block body_class %}cinepolis-bg{% endblock %}
+{% block content %}
+
+  <div style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-image: url('{{ url_for("static", filename="img/image.png") }}'); background-size: cover; background-position: center; background-repeat: no-repeat; background-attachment: fixed; z-index: -1;"></div>
+
+  <div class="container" style="background: rgba(4, 41, 68, 0.70); color: #000000; padding: 24px; border-radius: 6px; box-shadow: 0 8px 24px rgba(0,0,0,0.4); margin-top: 6rem !important;">
+    <h1 class="text-center mb-4">Cinepolis</h1>
+
+    <div class="row">
+      <div class="col-md-6">
+        <form method="post" novalidate>
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+
+          {% if error %}
+            <div class="alert alert-danger">{{ error }}</div>
+          {% endif %}
+
+          <!-- Tarjeta Entradas -->
+          <div class="card" style="background-color: transparent;">
+            <div class="card-header bg-light"><strong>Entradas</strong></div>
+            <div class="card-body">
+              
+              <!-- Campo Nombre -->
+              <div class="mb-3 row">
+                <label for="{{ form.nombre.id }}" class="col-sm-4 col-form-label" style="font-weight: bold; color: #f8f9fa;">{{ form.nombre.label.text }}</label>
+                <div class="col-sm-8">
+                  {{ form.nombre(class="form-control", value=submitted.nombre if submitted else '') }}
+                  {% if form.nombre.errors %}
+                    <div class="text-danger small mt-1">
+                      {% for error in form.nombre.errors %}{{ error }}{% endfor %}
+                    </div>
+                  {% endif %}
+                </div>
+              </div>
+
+              <!-- Campo Cantidad Compradores -->
+              <div class="mb-3 row">
+                <label for="{{ form.cantidadCompradores.id }}" class="col-sm-4 col-form-label" style="font-weight: bold; color: #f8f9fa;">Cantidad Compradores</label>
+                <div class="col-sm-8">
+                  {{ form.cantidadCompradores(class="form-control", min="1", value=submitted.cantidadCompradores if submitted else '') }}
+                  {% if form.cantidadCompradores.errors %}
+                    <div class="text-danger small mt-1">
+                      {% for error in form.cantidadCompradores.errors %}{{ error }}{% endfor %}
+                    </div>
+                  {% endif %}
+                </div>
+              </div>
+
+              <!-- Campo Tarjeta Cinemaco (Radio Buttons) -->
+              <fieldset class="mb-3 row">
+                <legend class="col-form-label col-sm-4 pt-0" style="font-weight: bold; color: #f8f9fa;">¿Posee tarjeta Cinemaco?</legend>
+                <div class="col-sm-8">
+                  <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="radio" name="tarjetaCinemaco" id="tarjetaSi" value="y" {% if submitted and submitted.tarjetaCinemaco == 'Si' %}checked{% endif %}>
+                    <label class="form-check-label" for="tarjetaSi">Sí</label>
+                  </div>
+                  <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="radio" name="tarjetaCinemaco" id="tarjetaNo" value="n" {% if not submitted or submitted.tarjetaCinemaco == 'No' %}checked{% endif %}>
+                    <label class="form-check-label" for="tarjetaNo">No</label>
+                  </div>
+                  {% if form.tarjetaCinemaco.errors %}
+                    <div class="text-danger small mt-1">
+                      {% for error in form.tarjetaCinemaco.errors %}{{ error }}{% endfor %}
+                    </div>
+                  {% endif %}
+                </div>
+              </fieldset>
+
+              <!-- Campo Cantidad Boletos -->
+              <div class="mb-3 row">
+                <label for="{{ form.cantidadBoletos.id }}" class="col-sm-4 col-form-label" style="font-weight: bold; color: #f8f9fa;">Cantidad De Boletos</label>
+                <div class="col-sm-8">
+                  {{ form.cantidadBoletos(class="form-control", min="1", value=submitted.cantidadBoletos if submitted else '') }}
+                  <small id="maxInfo" class="form-text text-muted">Máx total: {{ (submitted.cantidadCompradores|default(1)|int) * 7 if submitted else 7 }}</small>
+                  {% if form.cantidadBoletos.errors %}
+                    <div class="text-danger small mt-1">
+                      {% for error in form.cantidadBoletos.errors %}{{ error }}{% endfor %}
+                    </div>
+                  {% endif %}
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- Botones de Acción -->
+          <div class="card mt-3" style="background-color: transparent;">
+            <div class="card-body text-center">
+              <button type="submit" class="btn btn-primary me-2">Procesar</button>
+              <a href="/" class="btn btn-secondary">Salir</a>
+            </div>
+          </div>
+
+        </form>
+
+        <script>
+          // Ajusta el max de boletos cuando cambia la cantidad de compradores
+          document.addEventListener('input', function(e){
+            if(e.target && e.target.id === 'cantidadCompradores'){
+              const c = Math.max(1, Number(e.target.value) || 1);
+              const max = c * 7;
+              const boletos = document.getElementById('cantidadBoletos');
+              const info = document.getElementById('maxInfo');
+              if(boletos){
+                boletos.max = max;
+                if(Number(boletos.value) > max) boletos.value = max;
+              }
+              if(info) info.textContent = 'Máx total: ' + max;
+            }
+          });
+        </script>
+      </div>
+
+      <div class="col-md-6">
+        <!-- Tarjeta Salidas -->
+        <div class="card" style="background-color: transparent;">
+          <div class="card-header bg-light"><strong>Salidas</strong></div>
+          <div class="card-body">
+            <div class="mb-3 row">
+              <label for="valorPagar" class="col-sm-4 col-form-label" style="font-weight: bold; color: #f8f9fa;">Valor a Pagar</label>
+              <div class="col-sm-8">
+                <input type="text" readonly class="form-control" id="valorPagar" value="{{ submitted.valor if submitted else '' }}">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+{% endblock %}
+
